@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 Loading Screen</title>
+  <style>
+    :root {
+      --bg-color: #000000;
+      --win-blue: #0078d4;
+      --win-blue-glow: rgba(0, 120, 212, 0.45);
+      --text-primary: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.68);
+      --surface-subtle: rgba(255, 255, 255, 0.08);
+      --surface-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .boot-screen {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #091322 0%, #020408 58%, #000000 100%);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
+    }
+
+    .boot-screen.fade-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 76px;
+    }
+
+    .logo-glow {
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--win-blue-glow) 0%, rgba(0, 120, 212, 0) 70%);
+      filter: blur(22px);
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.55;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 0.9;
+      }
+    }
+
+    .windows-logo {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .pane {
+      background: linear-gradient(145deg, #2994ff 0%, #0078d4 60%, #005a9e 100%);
+      border-radius: 3px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .spinner-container {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 24px;
+    }
+
+    .spinner-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .spinner-arc {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3.5px solid transparent;
+      border-top-color: #ffffff;
+      border-right-color: rgba(255, 255, 255, 0.65);
+      animation: spinSmooth 1.05s cubic-bezier(0.45, 0.15, 0.35, 0.85) infinite;
+    }
+
+    @keyframes spinSmooth {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .status-text {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: var(--text-muted);
+      min-height: 22px;
+      transition: opacity 0.25s ease;
+    }
+
+    .desktop-preview {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 120, 212, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(92, 45, 145, 0.32), transparent 50%),
+        linear-gradient(135deg, #0b1320 0%, #151c2c 55%, #090d16 100%);
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .desktop-preview.visible {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .desktop-card {
+      padding: 32px 40px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      text-align: center;
+      max-width: 420px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .desktop-card h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .desktop-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .replay-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .replay-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .replay-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <main class="boot-screen" id="bootScreen" aria-live="polite">
+    <div class="logo-wrap">
+      <div class="logo-glow"></div>
+      <div class="windows-logo" aria-label="Windows Logo">
+        <span class="pane"></span>
+        <span class="pane"></span>
+        <span class="pane"></span>
+        <span class="pane"></span>
+      </div>
+    </div>
+
+    <div class="spinner-container" aria-hidden="true">
+      <div class="spinner-ring"></div>
+      <div class="spinner-arc"></div>
+    </div>
+
+    <div class="status-text" id="statusText">Starting up...</div>
+  </main>
+
+  <section class="desktop-preview" id="desktopPreview">
+    <div class="desktop-card">
+      <h1>Welcome</h1>
+      <p>Boot sequence complete. You can replay the loading screen anytime.</p>
+      <button class="replay-btn" id="replayBtn" type="button">Replay Boot Screen</button>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const bootScreen = document.getElementById("bootScreen");
+      const statusText = document.getElementById("statusText");
+      const desktopPreview = document.getElementById("desktopPreview");
+      const replayBtn = document.getElementById("replayBtn");
+
+      const stages = [
+        { delay: 0, message: "Starting up..." },
+        { delay: 1800, message: "Preparing your workspace..." },
+        { delay: 3800, message: "Applying system preferences..." },
+        { delay: 5600, message: "Almost there..." }
+      ];
+
+      let timers = [];
+
+      function clearTimers() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+      }
+
+      function setStatus(text) {
+        statusText.style.opacity = "0";
+        const t = setTimeout(() => {
+          statusText.textContent = text;
+          statusText.style.opacity = "1";
+        }, 160);
+        timers.push(t);
+      }
+
+      function startBootSequence() {
+        clearTimers();
+        desktopPreview.classList.remove("visible");
+        bootScreen.classList.remove("fade-out");
+        statusText.style.opacity = "1";
+        statusText.textContent = stages[0].message;
+
+        for (let i = 1; i < stages.length; i++) {
+          const t = setTimeout(() => {
+            setStatus(stages[i].message);
+          }, stages[i].delay);
+          timers.push(t);
+        }
+
+        const finishTimer = setTimeout(() => {
+          bootScreen.classList.add("fade-out");
+          const showDesktopTimer = setTimeout(() => {
+            desktopPreview.classList.add("visible");
+          }, 450);
+          timers.push(showDesktopTimer);
+        }, 7200);
+
+        timers.push(finishTimer);
+      }
+
+      replayBtn.addEventListener("click", startBootSequence);
+      startBootSequence();
+    })();
+  </script>
+</body>
+</html>
